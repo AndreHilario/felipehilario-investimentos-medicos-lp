@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organize suas finanças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money tool, calm and direct, for a busy 35–45 man on his phone
+   IDEA a bank statement turned honest: the salary split into three boxes
+   PICTURE the live result: one big "sobra" figure over a three-part bar of the salary
+   COLOUR white ground, ink, prussian blue leads, carmine marks the sobra and alerts
+   TYPE Literata display + Literata text
+   LAYOUT laptop: inputs left, result right in step 1; steps below in one column. Phone: title, result, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5b6270,#9aa3b2);--pr:light-dark(#0b4f8a,#6fb0e8);--pr2:light-dark(#9ec3e6,#2f5a85);--cr:light-dark(#c1121f,#ff6b74);--line:light-dark(#dfe3ea,#2a303b);--pane:light-dark(#f3f6fa,#161b23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+header.band{background:var(--pr);color:#fff;padding-bottom:clamp(24px,3vw,40px)}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:16em}
+header p{margin:0;max-width:36em;opacity:.92}
+.brand{font-weight:700;margin-bottom:18px;font-size:15px;opacity:.9}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.num{display:inline-block;color:var(--cr);font-weight:700;margin-right:.3em}
+.lead{color:var(--mut);margin:0 0 20px;max-width:40em}
+section+section{border-top:1px solid var(--line)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.fields{display:grid;gap:14px}
+label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;min-height:48px}
+.inp:focus-within{border-color:var(--pr);outline:2px solid color-mix(in srgb,var(--pr) 30%,transparent)}
+.inp span{color:var(--mut);font-size:16px;margin-right:6px}
+.inp input{border:0;background:transparent;color:var(--ink);font:16px Literata,Georgia,serif;width:100%;padding:12px 0;outline:none}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 0}
+.result{background:var(--pane);border-radius:14px;padding:clamp(18px,3vw,28px);position:sticky;top:12px}
+.rlabel{font-size:15px;color:var(--mut);margin:0}
+.big{font-size:clamp(44px,7vw,68px);line-height:1;font-weight:700;letter-spacing:-.03em;margin:6px 0 4px;white-space:nowrap;color:var(--cr)}
+.big.ok{color:var(--pr)}
+.pct{font-size:16px;margin:0 0 14px}
+.verdict{font-weight:600;margin:0 0 18px}
+.bar{display:flex;height:44px;border-radius:8px;overflow:hidden;background:var(--line)}
+.bar div{height:100%;transition:width .4s ease}
+.s1{background:var(--pr)}.s2{background:var(--pr2)}.s3{background:var(--cr)}
+.legend{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:3px}
+.legend b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sample{font-size:14px;color:var(--mut);margin:14px 0 0}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--pane);border-radius:14px;padding:20px}
+.card .big{font-size:clamp(36px,5vw,48px)}
+ul.tips{margin:0;padding-left:1.2em}
+ul.tips li{margin-bottom:8px}
+.cta{background:var(--ink);color:var(--bg)}
+.cta h2{max-width:18em}
+.cta p{max-width:38em;opacity:.9}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;background:var(--cr);color:#fff;font-weight:700;text-decoration:none;font-size:17px;margin-top:8px}
+.btn:focus-visible{outline:3px solid var(--pr2);outline-offset:3px}
+.handle{display:block;margin-top:10px;font-size:15px;opacity:.85}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.calc,.two{grid-template-columns:minmax(0,1fr)}.result{order:-1;position:static}}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand">Finanças e Foco</div>
+  <h1>Organize suas finanças em 5 passos e 30 minutos</h1>
+  <p>Comece descobrindo quanto sobra de verdade do seu salário. Os outros passos usam esse número.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <h2><span class="num">1</span>Quanto sobra de verdade</h2>
+  <p class="lead">Use valores de um mês normal. Os números abaixo são um exemplo: troque pelos seus.</p>
+  <div class="calc">
+    <div class="fields">
+      <div><label for="renda">Renda líquida por mês</label><div class="inp"><span>R$</span><input id="renda" inputmode="decimal" value="9.000"></div><p class="hint">O que cai na conta, já sem impostos e descontos.</p></div>
+      <div><label for="fixos">Gastos fixos</label><div class="inp"><span>R$</span><input id="fixos" inputmode="decimal" value="4.800"></div><p class="hint">Moradia, contas da casa, escola, plano de saúde, parcelas.</p></div>
+      <div><label for="cartao">Média das últimas 3 faturas do cartão</label><div class="inp"><span>R$</span><input id="cartao" inputmode="decimal" value="3.100"></div><p class="hint">Se algum gasto fixo já cai no cartão, tire ele daqui pra não contar duas vezes.</p></div>
+      <div><label for="outros">Outros gastos fora do cartão</label><div class="inp"><span>R$</span><input id="outros" inputmode="decimal" value="600"></div><p class="hint">Pix, dinheiro, débito no dia a dia.</p></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="rlabel">Sobra por mês</p>
+      <p class="big" id="sobra">R$ 0</p>
+      <p class="pct" id="pct"></p>
+      <p class="verdict" id="verdict"></p>
+      <div class="bar" role="img" id="bar" aria-label="Divisão do salário"><div class="s1" id="b1"></div><div class="s2" id="b2"></div><div class="s3" id="b3"></div></div>
+      <ul class="legend">
+        <li><i class="s1"></i><span>Gastos fixos</span><b id="l1"></b></li>
+        <li><i class="s2"></i><span>Dia a dia (cartão e outros)</span><b id="l2"></b></li>
+        <li><i class="s3"></i><span>Sobra</span><b id="l3"></b></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span class="num">2</span>Separe o dinheiro em 3 caixas</h2>
+  <p class="lead">Todo real que entra tem um destino: contas fixas, gasto livre ou futuro. A divisão abaixo é um ponto de partida, não uma regra. O que importa é a caixa do futuro sair primeiro, no dia em que o salário cai.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Caixa</th><th class="r">Hoje</th><th class="r">Ponto de partida</th></tr></thead>
+    <tbody id="caixas"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2><span class="num">3</span>Coloque o cartão no lugar dele</h2>
+    <ul class="tips">
+      <li>Fique com um cartão principal. Vários cartões escondem quanto você gasta.</li>
+      <li>Dê um teto pra fatura: o valor da sua caixa de gasto livre.</li>
+      <li>Compras grandes logo depois do fechamento da fatura ganham quase 40 dias pra pagar.</li>
+      <li>Nunca pague só o mínimo nem parcele a fatura. Os juros do rotativo estão entre os mais altos do país.</li>
+    </ul>
+  </div>
+  <div class="card"><p class="rlabel">Teto sugerido pra sua fatura</p><p class="big ok" id="teto"></p><p class="hint" id="tetoTxt"></p></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2><span class="num">4</span>Monte sua reserva de emergência</h2>
+    <p>É o dinheiro que impede um imprevisto de virar dívida. A meta é cobrir 6 meses dos seus gastos fixos, ou 12 se sua renda varia.</p>
+    <ul class="tips">
+      <li>Separada da conta do dia a dia, pra não ser usada sem querer.</li>
+      <li>Segura e com resgate no mesmo dia.</li>
+      <li>Rendendo pelo menos a inflação.</li>
+    </ul>
+  </div>
+  <div class="card"><p class="rlabel">Sua meta de reserva</p><p class="big ok" id="reserva"></p><p class="hint" id="reservaTxt"></p></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2><span class="num">5</span>Dê número e prazo pro seu objetivo</h2>
+    <p class="lead">Objetivo sem número é desejo. Escolha um e veja quanto ele pede por mês.</p>
+    <div class="fields">
+      <div><label for="objNome">Objetivo</label><div class="inp"><input id="objNome" value="Trocar de carro"></div></div>
+      <div><label for="objValor">Quanto custa</label><div class="inp"><span>R$</span><input id="objValor" inputmode="decimal" value="60.000"></div></div>
+      <div><label for="objAnos">Em quantos anos</label><div class="inp"><input id="objAnos" inputmode="decimal" value="3"><span>anos</span></div></div>
+    </div>
+  </div>
+  <div class="card"><p class="rlabel" id="objLabel"></p><p class="big" id="objMes"></p><p id="objTxt"></p><p class="hint">Simulação com rendimento hipotético de 10% ao ano sobre os aportes, sem descontar inflação e impostos. Não é promessa de rentabilidade.</p></div>
+</div></section>
+
+<section class="band cta"><div class="wrap">
+  <h2>E quando são três objetivos disputando o mesmo dinheiro?</h2>
+  <p>Aposentadoria, imóvel, carro e reserva ao mesmo tempo: qual vem primeiro e quanto vai pra cada um? Essa é a parte que o guia não resolve. No raio-X financeiro gratuito, online e em duas conversas, a gente monta essa ordem com os seus números.</p>
+  <a class="btn" href="https://ig.me/m/felipehfinancas">Quero meu raio-X gratuito</a>
+  <span class="handle">Me chama no Instagram: @felipehfinancas</span>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Finanças e Foco. Conteúdo educacional, sem recomendação de investimento.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const brl=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
+const num=id=>{const s=$(id).value.replace(/[^\d,]/g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)&&n>0?n:0};
+const ids=['renda','fixos','cartao','outros','objNome','objValor','objAnos'];
+try{const s=JSON.parse(localStorage.getItem('fef-isca')||'null');if(s)ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
+const pc=(a,b)=>b>0?Math.round(a/b*100):0;
+function calc(){
+  const r=num('renda'),f=num('fixos'),d=num('cartao')+num('outros'),s=r-f-d;
+  $('sobra').textContent=brl(s);
+  $('sobra').classList.toggle('ok',s>=r*0.15&&r>0);
+  $('pct').textContent=r>0?`${pc(s,r)}% da sua renda · ${brl(s*12)} em um ano`:'Coloque sua renda pra começar.';
+  const p=r>0?s/r:0;
+  $('verdict').textContent=r<=0?'':s<0?'Você está gastando mais do que ganha. A diferença vira dívida.':p<0.1?'Sobra pouco: qualquer imprevisto vira dívida.':p<0.15?'No caminho, mas dá pra guardar mais.':'Boa. Agora o desafio é dar um destino pra essa sobra.';
+  const tot=Math.max(r,f+d)||1;
+  $('b1').style.width=f/tot*100+'%';$('b2').style.width=d/tot*100+'%';$('b3').style.width=Math.max(s,0)/tot*100+'%';
+  $('l1').textContent=`${brl(f)} · ${pc(f,r)}%`;$('l2').textContent=`${brl(d)} · ${pc(d,r)}%`;$('l3').textContent=`${brl(s)} · ${pc(s,r)}%`;
+  const rows=[['Contas fixas',f,60],['Gasto livre',d,25],['Futuro',s,15]];
+  $('caixas').innerHTML=rows.map(([n,v,q])=>`<tr><td>${n}</td><td class="r">${brl(v)} (${pc(v,r)}%)</td><td class="r">${brl(r*q/100)} (${q}%)</td></tr>`).join('');
+  $('teto').textContent=brl(r*0.25);
+  $('tetoTxt').textContent=d>r*0.25?`Hoje seu dia a dia está em ${brl(d)}: ${brl(d-r*0.25)} acima do teto.`:`Hoje você está dentro do teto.`;
+  const meta=f*6;$('reserva').textContent=brl(meta);
+  const g=Math.max(s,0);
+  $('reservaTxt').textContent=g>0?`Guardando ${brl(g)} por mês, você chega lá em uns ${Math.ceil(meta/g)} meses. Guardando 15% da renda (${brl(r*0.15)}), em ${Math.ceil(meta/(r*0.15||1))}.`:'Com a sobra de hoje, a reserva não sai do lugar. Comece pelos passos 2 e 3.';
+  const nome=$('objNome').value.trim()||'Seu objetivo',v=num('objValor'),a=num('objAnos');
+  const n=Math.round(a*12),i=Math.pow(1.1,1/12)-1;
+  const m=n>0?v*i/(Math.pow(1+i,n)-1):0;
+  $('objLabel').textContent=`${nome}: quanto guardar por mês`;
+  $('objMes').textContent=brl(m);
+  $('objTxt').textContent=m<=0?'':m>g?`Isso é mais do que sobra hoje (${brl(g)}). E a reserva ainda nem entrou na conta.`:`Cabe na sua sobra de ${brl(g)}, mas sobram só ${brl(g-m)} pra reserva e os outros objetivos.`;
+  try{const o={};ids.forEach(k=>o[k]=$(k).value);localStorage.setItem('fef-isca',JSON.stringify(o))}catch(e){}
+}
+ids.forEach(k=>$(k).addEventListener('input',calc));
+calc();
+}
+</script>
+</body>
+</html>
